@@ -1,0 +1,32 @@
+gitversion: "3.8"
+
+services:
+  vote:
+    image: dockersamples/examplevotingapp_vote
+    ports:
+      - "5000:80"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+
+  worker:
+    image: dockersamples/examplevotingapp_worker
+    depends_on:
+      - redis
+      - db
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: votes
+
+  result:
+    image: dockersamples/examplevotingapp_result
+    ports:
+      - "5001:80"
+    depends_on:
+      - db
