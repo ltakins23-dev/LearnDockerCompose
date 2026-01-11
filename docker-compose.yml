@@ -1,21 +1,28 @@
-gitversion: "3.8"
-
 services:
   vote:
     image: dockersamples/examplevotingapp_vote
     ports:
-      - "5000:80"
+      - "5002:80"
     depends_on:
       - redis
+    networks:
+      - frontend
+      - midnet
+
 
   redis:
     image: redis:alpine
+    networks:
+      - backend
+      - midnet
 
   worker:
     image: dockersamples/examplevotingapp_worker
     depends_on:
       - redis
       - db
+    networks:
+      - backend
 
   db:
     image: postgres:15
@@ -23,10 +30,23 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: votes
+    networks:
+     - backend
 
   result:
     image: dockersamples/examplevotingapp_result
     ports:
       - "5001:80"
     depends_on:
-      - dbs
+      - db
+    networks:
+      - backend
+      - midnet
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+  midnet:
+    driver: bridge
